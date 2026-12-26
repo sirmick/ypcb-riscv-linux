@@ -11,8 +11,8 @@ This is a focused extraction of the public [S5 design at 11197b9](https://github
 That project's [board log](https://github.com/sirmick/ypcb-00338-1p1/blob/11197b99cc3acaacc1a4b536f37bd284e2550816/board/ypcb-00338-1p1/LOG.md)
 records Linux reaching a shell and a 1.5 GiB memory check. For this extraction
 we rebuilt the guest software and RTL, checked the top with Yosys, and booted
-the kernel to Bash with a 16 MiB memory test on QEMU virt. A fresh FPGA boot
-of this extraction is still pending.
+the kernel to Bash with a 16 MiB memory test on QEMU virt. **[Hardware boot verified](HARDWARE.md)** on a YPCB-00338-1P1.
+The FPGA ran Linux to Bash and passed a 64 MiB guest memory test.
 
 ## Build the software first
 
