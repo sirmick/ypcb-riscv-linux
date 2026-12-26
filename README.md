@@ -12,7 +12,8 @@ That project's [board log](https://github.com/sirmick/ypcb-00338-1p1/blob/11197b
 records Linux reaching a shell and a 1.5 GiB memory check. For this extraction
 we rebuilt the guest software and RTL, checked the top with Yosys, and booted
 the kernel to Bash with a 16 MiB memory test on QEMU virt. **[Hardware boot verified](HARDWARE.md)** on a YPCB-00338-1P1.
-The FPGA ran Linux to Bash and passed a 64 MiB guest memory test.
+Two volatile loads of the same image reached Bash and passed guest memory
+tests of 64 MiB and 1.5 GiB respectively.
 
 ## Build the software first
 

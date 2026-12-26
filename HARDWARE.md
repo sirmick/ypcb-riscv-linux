@@ -2,7 +2,7 @@
 
 On 26 December 2026, a fresh build of [041c331](https://github.com/sirmick/ypcb-riscv-linux/tree/041c331eb9e4b9f62542ab34c92cc12b8be5debb)
 booted Linux 6.12.0 to Bash on the XC7K480T-2. One board, one placement
-and one volatile JTAG load. No flash write, guest disk or guest network.
+and two volatile JTAG loads. No flash write, guest disk or guest network.
 The host used an isolated, translated IOMMU group and vfio-pci for the
 10ee:0485 endpoint. The link negotiated 2.5 GT/s x1. The host logged
 surprise removal during reconfiguration and successful recovery.
@@ -58,6 +58,22 @@ memtest: PASS (0 errors)
 
 The rates include CPU pattern generation and checking. This tests 64 MiB
 of guest allocations, a subset of channel A.
+
+## Repeat on the same card
+
+A second volatile load of the same image completed calibration at state 23,
+with a 49.96 MHz SoC clock. The backend verified the same firmware and
+kernel before releasing reset. Linux started init at 14.096 seconds,
+reported one processor and reached Bash again.
+
+```text
+root@card:~# memtest 1536 1
+memtest: pass 0, 1536 MiB: write 7.3 MB/s, read+check 6.0 MB/s, 0 errors so far
+memtest: PASS (0 errors)
+```
+
+That covers a 1.5 GiB guest allocation in one pass. Both loads used the
+same placement and a single specimen. Neither was a cold boot.
 
 ## SHA256 of the tested files
 
