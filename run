@@ -1,0 +1,53 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+src=${SOURCES:-$PWD/build/src}
+out=$PWD/build
+mkdir -p "$out"
+export UBERDDR3_SRC="$src/UberDDR3" VEXII_SRC="$src/VexiiRiscv"
+export OPENSBI_SRC="$src/opensbi" LINUX_SRC="$src/linux"
+export CARD_HARTS=1 SOC_S5_CORES=1 UBER_CK_PHASE=60
+action=${1:-help}
+case $action in
+    fetch|verify|guest|rtl|bit|test) ;;
+    *) echo 'usage: ./run fetch|verify|guest|rtl|bit|test'; exit 2 ;;
+esac
+while read -r name revision url; do
+    dir=$src/$name
+    if [[ $action == fetch && ! -e $dir ]]; then
+        git init -q "$dir"
+        git -C "$dir" remote add origin "$url"
+        git -C "$dir" fetch --depth 1 origin "$revision"
+        git -C "$dir" checkout -q --detach "$revision"
+        if [[ $name == VexiiRiscv ]]; then git -C "$dir" submodule update --init --recursive; fi
+    fi
+    [[ $(git -C "$dir" rev-parse HEAD) == "$revision" ]] || { echo "$name requires $revision" >&2; exit 1; }
+    git -C "$dir" diff --quiet HEAD -- || { echo "modified $name" >&2; exit 1; }
+    if [[ $name == VexiiRiscv ]]; then
+        subs=$(git -C "$dir" submodule status --recursive)
+        if grep -q '^[^ ]' <<<"$subs"; then echo "check VexiiRiscv submodules" >&2; exit 1; fi
+    fi
+    echo "$name $revision"
+done < sources.lock
+case $action in
+    guest)
+        linux/build-opensbi.sh "$out"
+        linux/build-initramfs.sh "$out"
+        linux/build-kernel.sh "$out" "$out/initramfs"
+        cargo build --manifest-path cardd/Cargo.toml --locked --release --bin cardd
+        ;;
+    rtl)
+        mkdir -p "$out/rtl"
+        python3 designs/soc-s5/prebuild.py "$out/rtl"
+        ;;
+    bit)
+        export FREQ=50
+        tools/xc7-build.sh designs/soc-s5 soc_s5
+        ;;
+    test)
+        cargo test --locked --manifest-path cardd/Cargo.toml
+        soc/vexii-cluster.sh soc/tmp/vexii 1
+        linux/build-opensbi.sh soc/tmp/sw
+        (cd soc && sbt -batch test)
+        ;;
+esac
