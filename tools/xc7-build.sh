@@ -13,7 +13,7 @@ set -eo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)            # repository root
 dir=$(cd "$1" && pwd); top=${2:-$(basename "$dir")}
 [[ -d $dir ]] || { echo "usage: $0 <design dir> [top]" >&2; exit 2; }
-source ~/opt/openxc7/export.sh
+source "${OPENXC7:-$HOME/opt/openxc7}/export.sh"
 # Our patched nextpnr (upstream/nextpnr-*.patch, built by tools/build-nextpnr.sh) is used when present,
 # until upstream has the fixes. TOOL_PATH= (empty) builds with the stock toolchain.
 if [[ -z ${TOOL_PATH+x} ]]; then
