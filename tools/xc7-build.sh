@@ -52,6 +52,8 @@ grep -E "Max frequency" "$out/$top.nextpnr.log" | sort -u | sed 's/^Info: */   /
 BOARD_FASM=${BOARD_FASM-$here/board/ypcb-00338-1p1/board.fasm}   # BOARD_FASM= to build without it
 if [[ -n $BOARD_FASM ]]; then grep -hv '^#' "$BOARD_FASM" | cat $top.fasm - > $top.board.fasm
 else cp $top.fasm $top.board.fasm; fi
+grep -Fxq LIOB33_SING_X0Y150.IOB_Y0.PULLTYPE.PULLUP "$top.board.fasm" || { echo "AC24 pull-up missing"; exit 1; }
+if grep -E "^LIOB33_SING_X0Y150\.IOB_Y0\.PULLTYPE\." "$top.board.fasm" | grep -vF ".PULLUP"; then echo "AC24 pull conflict"; exit 1; fi
 STEP=fasm2frames step frames sh -c "fasm2frames --part $PART --db-root $DB $top.board.fasm > $top.frames"
 STEP=bit      step bit     xc7frames2bit --part_file "$DB/$PART/part.yaml" --part_name $PART \
                                 --frm_file $top.frames --output_file $top.bit

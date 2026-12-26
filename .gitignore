@@ -1,16 +1,7 @@
-# Downloaded reference documents: fetch with ./fetch-docs.sh
-datasheets/*.pdf
-datasheets/*.txt
-# Card flash images: large, and the factory image is vendor content (keep the .sha256 and README)
-board/*/factory-flash/*.bin
-# Build products (designs/*/build/ and stray outputs)
-build*/
-*.json
-*.fasm
-!board/*/board.fasm
-*.frames
+/build/
+/designs/*/build*/
+__pycache__/
 *.bit
 *.bin
-*.bba
 *.elf
-references/third-party/
+*.log

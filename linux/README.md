@@ -1,6 +1,6 @@
 # linux: what the card's guest runs
 
-Scripts and sources for the guest SoC's software ([SOC-ROADMAP.md](../SOC-ROADMAP.md), S5 onwards). Every
+Scripts and sources for the guest SoC's software ([project guide](../README.md), S5 onwards). Every
 build runs on buzz (riscv64-linux-gnu-gcc, dtc); sources live outside the repository (`~/fpga/src`).
 
 | File | What |
@@ -18,8 +18,8 @@ linux/build-kernel.sh ~/fpga/build/s5 ~/fpga/build/s5/initramfs
 
 The cores start at `0x8000_0000` with nothing before them, so OpenSBI carries the device tree and the
 kernel carries the initramfs. cardd loads both images through the boot window while the cores are held
-in reset, then releases them and serves the console on a socket: [`card up`](../card), then
-`card console` ([cardd/src/bin/cardd.rs](../cardd/src/bin/cardd.rs)).
+in reset, then releases them and serves the console on a socket: see the [boot commands](../README.md) and
+the console client ([cardd/src/bin/cardd.rs](../cardd/src/bin/cardd.rs)).
 
 In simulation (`cd soc && sbt "testOnly card.SocCoreSpec"`, after `soc/vexii-cluster.sh tmp/vexii` and
 `linux/build-opensbi.sh ../soc/tmp/sw`) OpenSBI reaches its test payload in 12.8 million cycles.

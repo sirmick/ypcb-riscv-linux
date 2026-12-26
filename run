@@ -6,7 +6,7 @@ out=$PWD/build
 mkdir -p "$out"
 export UBERDDR3_SRC="$src/UberDDR3" VEXII_SRC="$src/VexiiRiscv"
 export OPENSBI_SRC="$src/opensbi" LINUX_SRC="$src/linux"
-export CARD_HARTS=1 SOC_S5_CORES=1 UBER_CK_PHASE=60
+export CARD_HARTS=1 SOC_S5_CORES=1 UBER_CK_PHASE=60 UBER_DUAL=0
 action=${1:-help}
 case $action in
     fetch|verify|guest|rtl|bit|test) ;;
@@ -41,7 +41,7 @@ case $action in
         python3 designs/soc-s5/prebuild.py "$out/rtl"
         ;;
     bit)
-        export FREQ=50
+        export FREQ=50 BOARD_FASM=$PWD/board/ypcb-00338-1p1/board.fasm
         tools/xc7-build.sh designs/soc-s5 soc_s5
         ;;
     test)

@@ -11,7 +11,7 @@
 # xc7-build.sh picks the result up automatically; TOOL_PATH= (empty) builds with the stock nextpnr.
 set -eo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
-REV=c68c1358
+REV=c68c13582e972292c86a5025140d52e713384cbc
 SRC=${NEXTPNR_SRC:-$HOME/fpga/nextpnr-dev}
 OUT=${NEXTPNR_OUT:-$HOME/fpga/nextpnr-dev-bin}
 DB=${PRJXRAY_DB:-$HOME/opt/openxc7/share/nextpnr/prjxray-db}
@@ -36,7 +36,7 @@ done
 cmake -S . -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_PRJXRAY_DB="$DB" \
       -DHIMBAECHEL_XILINX_DEVICES= \
       -DBUILD_PYTHON=OFF -DBUILD_GUI=OFF -DCMAKE_BUILD_TYPE=Release >/dev/null
-cmake --build build --target nextpnr-himbaechel -j"$(nproc)"
+cmake --build build --target nextpnr-himbaechel -j"${JOBS:-$(nproc)}"
 mkdir -p "$OUT"
 cp build/nextpnr-himbaechel "$OUT/"
 git checkout -q -- .                 # leave the checkout clean for the next run
