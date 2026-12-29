@@ -15,6 +15,16 @@ the kernel to Bash with a 16 MiB memory test on QEMU virt. **[Hardware boot veri
 Two volatile loads of the same image reached Bash and passed guest memory
 tests of 64 MiB and 1.5 GiB respectively.
 
+### Which DDR3 rate should I use?
+
+Keep **667 MT/s** for this Linux image. The board project's
+[800 and 1066 experiments](https://github.com/sirmick/ypcb-00338-1p1/blob/main/CONTROLS.md#seven-beat-experiment)
+use a different UberDDR3 revision, clock setup and training fallback.
+Those runs exercised a standalone memory self-test on an SK hynix card.
+Here the SoC also takes its 50 MHz clock from the DDR PLL. Changing
+only the DDR rate would leave the CPU clock and boot path unverified.
+The [tested configuration and hashes](HARDWARE.md) remain unchanged.
+
 ## Build the software first
 
 Use Linux with Git, Bash, curl, Python 3, Make, GCC, device-tree-compiler,
@@ -65,8 +75,18 @@ binding anything. Use the board project's [volatile loading instructions](https:
 Remove only the idle old endpoint before reconfiguration, then rescan the
 bus. No flash or OTP programming is required. Confirm the new endpoint
 is 10ee:0485 and bind it to vfio-pci in an isolated group. Do not use
-no-IOMMU mode. With xsdb on PATH, `python3 designs/soc-s5/check.py`
-should show lock, calibration complete and RAM ready. Stop if these fail.
+no-IOMMU mode. With xsdb on PATH, check the board before starting cardd.
+
+```sh
+python3 designs/soc-s5/check.py --preflight
+```
+
+Both USER1 samples must identify S5, show PCIe up and out of reset,
+PLL locked, calibration complete at state 23, RAM ready and the guest
+still held in reset. The SoC counter must advance. If calibration is
+still running, wait and repeat. If the guest has already started, use
+`check.py` without the flag for diagnostics. Preflight cannot verify
+host isolation or test stored data.
 
 On the card host, replace the example BDF with the verified address. If
 building elsewhere, copy the host binary, firmware and kernel to the
@@ -80,6 +100,16 @@ sudo cardd/target/release/cardd console
 
 Use Ctrl-] then q to detach. Ctrl-] then r resets the guest and loses
 RAM filesystem changes. Stop the foreground backend with Ctrl-C after use.
+
+## Verify memory in the guest
+
+At the guest shell run `memtest 64 1` first. On a fresh system with
+sufficient free memory, `memtest 1536 1` repeats the larger allocation
+used in the [hardware report](HARDWARE.md). Expect `PASS (0 errors)`.
+These are CPU tests of allocated guest pages. Their rates include
+pattern generation and verification. They do not measure raw DDR
+bandwidth. Run the preflight unit tests without hardware using
+`python3 -B -m unittest discover -s designs/soc-s5`.
 
 ## Attribution
 
